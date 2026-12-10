@@ -95,10 +95,10 @@ const MAX_PALLET_ROWS = 20;
 const MAX_QUANTITY = 100;
 const PALLET_FIELDS = [
     { key: 'qty', label: 'Qty', placeholder: '1', step: '1', min: '1' },
-    { key: 'length', label: 'Length (in)', placeholder: 'e.g., 48' },
-    { key: 'width', label: 'Width (in)', placeholder: 'e.g., 40' },
-    { key: 'height', label: 'Height (in)', placeholder: 'e.g., 36' },
-    { key: 'weight', label: 'Weight each (lbs)', placeholder: 'e.g., 500' }
+    { key: 'length', label: 'Length (in)', placeholder: '48' },
+    { key: 'width', label: 'Width (in)', placeholder: '40' },
+    { key: 'height', label: 'Height (in)', placeholder: '36' },
+    { key: 'weight', label: 'Weight each (lb)', placeholder: '500' }
 ];
 
 function getPalletRows() {
@@ -116,23 +116,21 @@ function addPalletRow() {
     const row = document.createElement('div');
     row.className = 'pallet-row';
 
-    const head = document.createElement('div');
-    head.className = 'pallet-row-head';
-    const label = document.createElement('span');
-    label.className = 'pallet-label';
+    const num = document.createElement('span');
+    num.className = 'row-num';
+
     const removeBtn = document.createElement('button');
     removeBtn.type = 'button';
-    removeBtn.className = 'remove-pallet-btn';
-    removeBtn.textContent = '✕ Remove';
+    removeBtn.className = 'remove-btn';
+    removeBtn.textContent = '×';
     removeBtn.addEventListener('click', () => removePalletRow(row));
-    head.append(label, removeBtn);
 
-    const fields = document.createElement('div');
-    fields.className = 'pallet-fields';
+    const fields = [];
     PALLET_FIELDS.forEach(f => {
         const wrap = document.createElement('label');
         wrap.className = 'pallet-field';
         const text = document.createElement('span');
+        text.className = 'field-label';
         text.textContent = f.label;
         const input = document.createElement('input');
         input.type = 'number';
@@ -143,10 +141,10 @@ function addPalletRow() {
         input.step = f.step || 'any';
         if (f.key === 'qty') input.value = '1';
         wrap.append(text, input);
-        fields.appendChild(wrap);
+        fields.push(wrap);
     });
 
-    row.append(head, fields);
+    row.append(num, ...fields, removeBtn);
     container.appendChild(row);
     renumberPalletRows();
     return row;
@@ -161,8 +159,8 @@ function removePalletRow(row) {
 function renumberPalletRows() {
     const rows = getPalletRows();
     rows.forEach((row, i) => {
-        row.querySelector('.pallet-label').textContent = `Pallet line ${i + 1}`;
-        const btn = row.querySelector('.remove-pallet-btn');
+        row.querySelector('.row-num').textContent = i + 1;
+        const btn = row.querySelector('.remove-btn');
         btn.setAttribute('aria-label', `Remove pallet line ${i + 1}`);
         btn.hidden = rows.length <= 1;
     });
@@ -225,39 +223,45 @@ function calculateFreightClass() {
         const freightClass = determineFreightClass(density);
         const multiLine = lines.length > 1;
 
-        let lineTable = '';
+        // 여러 줄일 때: 패널 아래에 줄별 표
+        const breakdown = document.getElementById('lineBreakdown');
         if (multiLine) {
             const rows = lines.map((l, i) => `
                 <tr>
                     <td>${i + 1}</td>
-                    <td>${l.qty} × ${l.length}" × ${l.width}" × ${l.height}"</td>
-                    <td>${formatNumber(l.totalWeight)}</td>
-                    <td>${l.totalVolume.toFixed(2)}</td>
-                    <td>${l.density.toFixed(2)}</td>
-                    <td>${l.freightClass}</td>
+                    <td>${l.qty} × ${l.length} × ${l.width} × ${l.height} in</td>
+                    <td class="num">${formatNumber(l.totalWeight)}</td>
+                    <td class="num">${l.totalVolume.toFixed(2)}</td>
+                    <td class="num">${l.density.toFixed(2)}</td>
+                    <td class="num">${l.freightClass}</td>
                 </tr>`).join('');
-            lineTable = `
-            <div class="line-table-container">
-                <table class="line-table">
-                    <thead>
-                        <tr><th>Line</th><th>Pallets</th><th>Weight (lbs)</th><th>Volume (ft³)</th><th>Density</th><th>Class</th></tr>
-                    </thead>
-                    <tbody>${rows}</tbody>
-                </table>
-            </div>
-            <p class="result-note">The shipment class uses total weight ÷ total cubic feet. If the pallet lines are different commodities, your carrier may class each line separately.</p>`;
+            breakdown.innerHTML = `
+                <p class="breakdown-title">By pallet line</p>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Line</th><th>Pallets</th><th class="num">Weight (lb)</th><th class="num">Volume (ft³)</th><th class="num">Density</th><th class="num">Class</th></tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+                <p class="breakdown-note">The shipment class uses total weight ÷ total cubic feet. If the lines are different commodities, your carrier may class each line separately.</p>`;
+        } else {
+            breakdown.innerHTML = '';
         }
 
         document.getElementById('result').innerHTML = `
-            <h3>📦 Result</h3>
-            <p><strong>${multiLine || totalPieces > 1 ? 'Shipment Freight Class' : 'Freight Class'}</strong>: ${freightClass}</p>
-            <p><strong>Density</strong>: ${density.toFixed(2)} lbs/ft³</p>
-            <p><strong>Volume</strong>: ${totalVolume.toFixed(2)} ft³</p>
-            ${totalPieces > 1 ? `<p><strong>Total</strong>: ${totalPieces} pallets, ${formatNumber(totalWeight)} lbs</p>` : ''}
-            ${lineTable}
-            <p class="history-notice">✅ Calculation saved to history</p>
-            <p class="result-note">Based on the NMFC 13-tier density scale (Docket 2025-1, effective July 19, 2025). Items with handling, stowability or liability concerns may carry a different class; your carrier confirms the final class.</p>
+            <p class="result-eyebrow">${multiLine || totalPieces > 1 ? 'Estimated shipment class' : 'Estimated freight class'}</p>
+            <p class="result-class">${freightClass}</p>
+            <dl class="result-stats">
+                <div><dt>Density</dt><dd>${density.toFixed(2)} <span>lb/ft³</span></dd></div>
+                <div><dt>Volume</dt><dd>${totalVolume.toFixed(2)} <span>ft³</span></dd></div>
+                <div><dt>Total weight</dt><dd>${formatNumber(totalWeight)} <span>lb</span></dd></div>
+                <div><dt>Pallets</dt><dd>${totalPieces}</dd></div>
+            </dl>
+            <p class="result-note">NMFC 13-tier density scale (Docket 2025-1). Items with handling, stowability or liability concerns may carry a different class. <a href="#class-chart">See chart</a></p>
         `;
+        highlightClassRow(freightClass);
 
         // 기록 업데이트
         updateHistoryList(lines, totalWeight, totalVolume, density, freightClass);
@@ -271,12 +275,24 @@ function calculateFreightClass() {
             total_pieces: totalPieces
         });
     } catch (error) {
-        document.getElementById('result').innerHTML =
-            `<p style="color: red;">⚠️ ${error.message}</p>`;
+        document.getElementById('result').innerHTML = `
+            <p class="result-eyebrow">Estimated freight class</p>
+            <p class="result-class is-empty">—</p>
+            <p class="result-error"></p>`;
+        document.querySelector('#result .result-error').textContent = error.message;
+        document.getElementById('lineBreakdown').innerHTML = '';
+        highlightClassRow(null);
 
         // GA 이벤트: 입력 오류
         trackEvent('calculation_error', { error_message: error.message });
     }
+}
+
+// 등급표에서 계산된 등급 줄 강조
+function highlightClassRow(freightClass) {
+    document.querySelectorAll('.class-table tr[data-class]').forEach(tr => {
+        tr.classList.toggle('is-active', freightClass !== null && tr.dataset.class === String(freightClass));
+    });
 }
 
 function updateHistoryList(lines, totalWeight, volume, density, freightClass) {
@@ -310,10 +326,10 @@ function renderHistoryTable() {
             const row = document.createElement('tr');
             row.innerHTML = `
                 <td>${item.id}</td>
-                <td>${item.dimensions}<br>${item.weight}</td>
-                <td>${item.volume}</td>
-                <td>${item.density}</td>
-                <td>${item.class}</td>
+                <td>${item.dimensions} · ${item.weight}</td>
+                <td class="num">${item.volume}</td>
+                <td class="num">${item.density}</td>
+                <td class="num">${item.class}</td>
             `;
             tbody.appendChild(row);
         });

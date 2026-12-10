@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="format-detection" content="telephone=no">
-    <meta name="theme-color" content="#1a237e">
+    <meta name="theme-color" content="#ffffff">
     <meta name="google-site-verification" content="PR97ONBEppKLSSXyitlznHUxtQj7Y2vrr5Zm0k2Pog8" />
     
     <!-- Google tag (gtag.js) -->
@@ -64,270 +64,203 @@
         }
     }
     </script>
-    
-    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <div class="description">
-            <h1>LTL Freight Class Calculator</h1>
-            <p>Calculate your LTL freight class using the 2025 NMFC 13-tier density scale. Enter one pallet or a whole multi-pallet shipment in inches and pounds to get cubic feet, density and an estimated freight class instantly.</p>
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a href="/" class="brand" aria-label="LTL Class Calc home">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span class="brand-name">LTL Class Calc</span>
+            </a>
+            <nav class="site-nav" aria-label="Main">
+                <a href="#calculator">Calculator</a>
+                <a href="#class-chart">Class chart</a>
+                <a href="#guide">Guide</a>
+            </nav>
         </div>
+    </header>
+
+    <main>
+        <section class="hero wrap">
+            <p class="eyebrow">Updated for NMFC Docket 2025-1 · 13-tier density scale</p>
+            <h1>LTL Freight Class Calculator</h1>
+            <p class="lede">Enter one pallet or a whole multi-pallet shipment in inches and pounds. Get cubic feet, density and an estimated freight class instantly.</p>
+        </section>
 
         <!-- Calculator -->
-        <div class="calculator" id="calculator">
-            <p class="calc-help">Enter one line per pallet (handling unit). Use <strong>Qty</strong> for identical pallets, or add a line for each different size.</p>
-            <div id="palletRows"></div>
-            <div class="calc-actions">
-                <button type="button" class="add-pallet-btn" onclick="addPalletRow()">+ Add Pallet</button>
-                <button type="button" class="calc-btn" onclick="calculateFreightClass()" aria-label="Calculate freight class">Calculate Class</button>
-            </div>
-        </div>
+        <section class="wrap" id="calculator" aria-label="Freight class calculator">
+            <div class="calc-panel">
+                <div class="calc-inputs">
+                    <div class="calc-inputs-head">
+                        <h2>Shipment</h2>
+                        <p class="hint">One line per pallet. Use Qty for identical pallets.</p>
+                    </div>
 
-        <!-- Result -->
-        <div id="result" class="result"></div>
+                    <div class="pallet-grid-head" aria-hidden="true">
+                        <span>#</span>
+                        <span>Qty</span>
+                        <span>Length <em>in</em></span>
+                        <span>Width <em>in</em></span>
+                        <span>Height <em>in</em></span>
+                        <span>Weight each <em>lb</em></span>
+                        <span></span>
+                    </div>
+                    <div id="palletRows"></div>
 
-        <!-- Calculation history -->
-        <div class="history">
-            <h3>📝 Calculation History</h3>
-            <p class="history-description">Your calculation history is automatically saved and displayed in the table below. You can copy the history as text or reset it at any time.</p>
-            <div class="history-actions">
-                <button onclick="resetHistory()" class="reset-btn" aria-label="Reset all calculation history">Reset All</button>
-                <button onclick="copyHistory()" class="copy-btn" aria-label="Copy calculation history as text">Copy as Text</button>
+                    <div class="calc-actions">
+                        <button type="button" class="btn btn-ghost" onclick="addPalletRow()">Add pallet line</button>
+                        <button type="button" class="btn btn-primary" onclick="calculateFreightClass()">Calculate class</button>
+                    </div>
+                </div>
+
+                <aside class="calc-result" id="result" aria-live="polite">
+                    <p class="result-eyebrow">Estimated freight class</p>
+                    <p class="result-class is-empty">—</p>
+                    <p class="result-empty">Enter pallet dimensions and weight, then press <strong>Calculate class</strong>.</p>
+                </aside>
             </div>
-            <div class="history-table-container">
-                <table id="historyTable">
+
+            <div id="lineBreakdown"></div>
+        </section>
+
+        <!-- Freight class chart -->
+        <section class="wrap section" id="class-chart">
+            <div class="section-head">
+                <h2>Freight class by density</h2>
+                <p>The 2025 NMFC 13-tier density scale, effective July 19, 2025. Each range includes its lower bound.</p>
+            </div>
+
+            <div class="chart-layout">
+                <table class="data-table class-table">
+                    <thead>
+                        <tr><th scope="col">Class</th><th scope="col">Density (lb/ft³)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr data-class="50"><td>50</td><td>50 or more</td></tr>
+                        <tr data-class="55"><td>55</td><td>35 to less than 50</td></tr>
+                        <tr data-class="60"><td>60</td><td>30 to less than 35</td></tr>
+                        <tr data-class="65"><td>65</td><td>22.5 to less than 30</td></tr>
+                        <tr data-class="70"><td>70</td><td>15 to less than 22.5</td></tr>
+                        <tr data-class="85"><td>85</td><td>12 to less than 15</td></tr>
+                        <tr data-class="92.5"><td>92.5</td><td>10 to less than 12</td></tr>
+                        <tr data-class="100"><td>100</td><td>8 to less than 10</td></tr>
+                        <tr data-class="125"><td>125</td><td>6 to less than 8</td></tr>
+                        <tr data-class="175"><td>175</td><td>4 to less than 6</td></tr>
+                        <tr data-class="250"><td>250</td><td>2 to less than 4</td></tr>
+                        <tr data-class="300"><td>300</td><td>1 to less than 2</td></tr>
+                        <tr data-class="400"><td>400</td><td>Less than 1</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="chart-notes">
+                    <h3>What changed in 2025</h3>
+                    <p>Classes 77.5, 110, 150, 200 and 500 are no longer part of the density scale, and the density ranges were widened.</p>
+                    <h3>When density does not decide</h3>
+                    <p>The scale applies only to items without handling, stowability or liability concerns. Some commodities have their own NMFC item and class regardless of density.</p>
+                    <h3>Final class</h3>
+                    <p>This tool gives an estimate. Your carrier makes the final determination based on how the shipment is measured and weighed. Source: <a href="https://www.nmfta.org" target="_blank" rel="noopener">NMFTA</a>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- History -->
+        <section class="wrap section" id="history">
+            <div class="section-head section-head-row">
+                <div>
+                    <h2>Recent calculations</h2>
+                    <p>Saved in this browser only.</p>
+                </div>
+                <div class="text-actions">
+                    <button type="button" class="btn-link" onclick="copyHistory()">Copy as text</button>
+                    <button type="button" class="btn-link btn-link-danger" onclick="resetHistory()">Clear</button>
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table class="data-table" id="historyTable">
                     <thead>
                         <tr>
-                            <th>No.</th>
-                            <th>Input (LxWxH, lbs)</th>
-                            <th>Volume (ft³)</th>
-                            <th>Density (lbs/ft³)</th>
-                            <th>Class</th>
+                            <th scope="col">No.</th>
+                            <th scope="col">Input (L × W × H, lb)</th>
+                            <th scope="col" class="num">Volume (ft³)</th>
+                            <th scope="col" class="num">Density</th>
+                            <th scope="col" class="num">Class</th>
                         </tr>
                     </thead>
                     <tbody id="historyBody"></tbody>
                 </table>
             </div>
-        </div>
+        </section>
 
-        <!-- Freight class chart: NMFC 13-tier density scale -->
-        <div class="ltl-guide" id="class-chart">
-            <h2>📋 LTL Freight Class Chart by Density (2025 NMFC 13-Tier Scale)</h2>
-            <p class="update-badge">Updated for NMFC Docket 2025-1 (effective July 19, 2025)</p>
-
-            <div class="class-table">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Class</th>
-                            <th>Density (lbs/ft³)</th>
-                            <th>Calculation Range</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                <tr class="highlight">
-                    <td>Class 50</td>
-                    <td>50 or more</td>
-                    <td>Density ≥ 50</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 55</td>
-                    <td>35 – 50</td>
-                    <td>35 ≤ Density &lt; 50</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 60</td>
-                    <td>30 – 35</td>
-                    <td>30 ≤ Density &lt; 35</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 65</td>
-                    <td>22.5 – 30</td>
-                    <td>22.5 ≤ Density &lt; 30</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 70</td>
-                    <td>15 – 22.5</td>
-                    <td>15 ≤ Density &lt; 22.5</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 85</td>
-                    <td>12 – 15</td>
-                    <td>12 ≤ Density &lt; 15</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 92.5</td>
-                    <td>10 – 12</td>
-                    <td>10 ≤ Density &lt; 12</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 100</td>
-                    <td>8 – 10</td>
-                    <td>8 ≤ Density &lt; 10</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 125</td>
-                    <td>6 – 8</td>
-                    <td>6 ≤ Density &lt; 8</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 175</td>
-                    <td>4 – 6</td>
-                    <td>4 ≤ Density &lt; 6</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 250</td>
-                    <td>2 – 4</td>
-                    <td>2 ≤ Density &lt; 4</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 300</td>
-                    <td>1 – 2</td>
-                    <td>1 ≤ Density &lt; 2</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 400</td>
-                    <td>less than 1</td>
-                    <td>Density &lt; 1</td>
-                </tr>
-                    </tbody>
-                </table>
+        <!-- Highlights -->
+        <section class="wrap section highlights" aria-label="About this calculator">
+            <div>
+                <h3>Multi-pallet shipments</h3>
+                <p>Add a line for each pallet size. The shipment class uses total weight divided by total cubic feet.</p>
             </div>
-
-            <div class="notes">
-                <h3>🔍 Important Notes</h3>
-                <ul>
-                    <li>Since July 19, 2025, the NMFC uses a 13-tier density scale. Classes 77.5, 110, 150, 200 and 500 are no longer part of the density scale, and density ranges were widened.</li>
-                    <li>Each range includes its lower bound: for example, exactly 50 lbs/ft³ is Class 50, and exactly 35 lbs/ft³ is Class 55.</li>
-                    <li>The density scale applies only to items without handling, stowability or liability concerns. Some commodities have their own NMFC item and class regardless of density.</li>
-                    <li>This tool gives an estimate. Your carrier makes the final determination based on how the shipment is measured and weighed.</li>
-                </ul>
+            <div>
+                <h3>Current NMFC scale</h3>
+                <p>Uses the 13-tier density scale introduced by NMFC Docket 2025-1.</p>
             </div>
-
-            <div class="official-sources">
-                <h3>📚 Official Resources</h3>
-                <ul>
-                    <li><a href="https://www.nmfta.org" target="_blank" rel="noopener">National Motor Freight Traffic Association (NMFTA)</a> - The official organization that publishes the National Motor Freight Classification (NMFC)</li>
-                </ul>
+            <div>
+                <h3>Free, no sign-up</h3>
+                <p>Runs in your browser. Your calculation history stays on your device.</p>
             </div>
-        </div>
+        </section>
 
-        <div class="main-content">
-            <section class="features">
-                <h2>Key Features</h2>
-                <div class="feature-grid">
-                    <div class="feature-card">
-                        <h3>📏 Accurate Calculations</h3>
-                        <p>Updated for the 2025 NMFC 13-tier density scale (Docket 2025-1)</p>
-                    </div>
-                    <div class="feature-card">
-                        <h3>⚡ Instant Results</h3>
-                        <p>Get your freight class immediately with our easy-to-use calculator</p>
-                    </div>
-                    <div class="feature-card">
-                        <h3>📊 History Tracking</h3>
-                        <p>Save and review your calculation history for future reference</p>
-                    </div>
-                    <div class="feature-card">
-                        <h3>💡 Pro Tips</h3>
-                        <p>Access helpful information about freight classification and shipping</p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="how-it-works">
-                <h2>How It Works</h2>
-                <div class="steps">
-                    <div class="step">
-                        <div class="step-number">1</div>
-                        <h3>Enter Dimensions</h3>
-                        <p>Input each pallet's length, width, and height in inches, with a quantity for identical pallets</p>
-                    </div>
-                    <div class="step">
-                        <div class="step-number">2</div>
-                        <h3>Add Weight</h3>
-                        <p>Specify the weight of your shipment in pounds</p>
-                    </div>
-                    <div class="step">
-                        <div class="step-number">3</div>
-                        <h3>Get Results</h3>
-                        <p>Receive your freight class and density calculation instantly</p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="benefits">
-                <h2>Why Use Our Calculator?</h2>
-                <ul class="benefits-list">
-                    <li>✅ Free to use - no hidden costs</li>
-                    <li>✅ No registration required</li>
-                    <li>✅ Works on all devices</li>
-                    <li>✅ Saves calculation history</li>
-                    <li>✅ Based on official NMFC standards</li>
-                    <li>✅ Instant results</li>
-                </ul>
-            </section>
-        </div>
-
-        <section class="seo-content-container" style="max-width: 800px; margin: 40px auto; padding: 20px; line-height: 1.6; color: #333;">
-            <article>
-                <h2 style="font-size: 1.8rem; margin-bottom: 20px; color: #1a237e;">Complete Guide to LTL Freight Class & NMFC Codes</h2>
+        <!-- Guide -->
+        <section class="wrap section" id="guide">
+            <article class="prose">
+                <h2>Complete Guide to LTL Freight Class &amp; NMFC Codes</h2>
                 <p>
-                    Understanding <strong>LTL (Less-than-Truckload) Freight Class</strong> is essential for accurate shipping quotes and avoiding costly re-classification fees. 
-                    The National Motor Freight Traffic Association (NMFTA) defines these classes based on the transportability of goods. 
+                    Understanding <strong>LTL (Less-than-Truckload) Freight Class</strong> is essential for accurate shipping quotes and avoiding costly re-classification fees.
+                    The National Motor Freight Traffic Association (NMFTA) defines these classes based on the transportability of goods.
                     Our <strong>Free LTL Freight Class Calculator</strong> helps shippers, logistics managers, and freight brokers instantly determine the correct class based on density.
                 </p>
-        
-                <h3 style="font-size: 1.5rem; margin-top: 30px; margin-bottom: 15px;">What is Freight Class?</h3>
+
+                <h3>What is Freight Class?</h3>
                 <p>
-                    Freight class is a standardized shipping industry pricing classification that establishes uniform parameters for commerce between carriers and shippers. 
+                    Freight class is a standardized shipping industry pricing classification that establishes uniform parameters for commerce between carriers and shippers.
                     There are <strong>18 freight classes</strong>, ranging from <strong>Class 50</strong> (least expensive) to <strong>Class 500</strong> (most expensive). The density scale used for most shipments covers 13 of them, from Class 50 to Class 400.
                 </p>
-                <p>
-                    The class is determined by four main factors:
-                </p>
-                <ul style="margin-bottom: 20px; padding-left: 20px;">
+                <p>The class is determined by four main factors:</p>
+                <ul>
                     <li><strong>Density:</strong> The weight per cubic foot.</li>
                     <li><strong>Stowability:</strong> How easily the freight can be stored with other items.</li>
                     <li><strong>Handling:</strong> The ease or difficulty of loading and unloading.</li>
                     <li><strong>Liability:</strong> The risk of theft or damage (value per pound).</li>
                 </ul>
-        
-                <h3 style="font-size: 1.5rem; margin-top: 30px; margin-bottom: 15px;">How to Calculate Freight Density</h3>
-                <p>
-                    Density is the primary factor for most LTL shipments. To calculate it manually, follow this formula:
-                </p>
-                <div style="background-color: #f5f5f5; padding: 15px; border-left: 5px solid #1a237e; margin: 20px 0;">
-                    <strong>Step 1:</strong> Measure the length, width, and height of the shipment in inches.<br>
-                    <strong>Step 2:</strong> Multiply (L x W x H) to get total cubic inches.<br>
-                    <strong>Step 3:</strong> Divide by 1,728 to convert to <strong>Cubic Feet (CFT)</strong>.<br>
-                    <strong>Step 4:</strong> Divide the weight (lbs) by the Cubic Feet. <br>
-                    <br>
-                    <em>Formula: Density = Weight (lbs) / Cubic Feet</em>
-                </div>
-        
-                <h3 style="font-size: 1.5rem; margin-top: 30px; margin-bottom: 15px;">Freight Class by Density Chart</h3>
+
+                <h3>How to Calculate Freight Density</h3>
+                <p>Density is the primary factor for most LTL shipments. To calculate it manually, follow this formula:</p>
+                <ol class="steps">
+                    <li>Measure the length, width, and height of the shipment in inches.</li>
+                    <li>Multiply (L x W x H) to get total cubic inches.</li>
+                    <li>Divide by 1,728 to convert to <strong>Cubic Feet (CFT)</strong>.</li>
+                    <li>Divide the weight (lbs) by the Cubic Feet.</li>
+                </ol>
+                <p class="formula">Density = Weight (lbs) ÷ Cubic Feet</p>
+
+                <h3>Freight Class by Density Chart</h3>
                 <p>Since <strong>July 19, 2025</strong> (NMFC Docket 2025-1), density-based items use a <strong>13-tier density scale</strong> from Class 50 to Class 400. See the <a href="#class-chart">full freight class chart</a> above for every density range.</p>
 
-                <h3 style="font-size: 1.5rem; margin-top: 30px; margin-bottom: 15px;">Tips to Reduce LTL Shipping Costs</h3>
-                <p>
-                    Correctly classifying your freight is the first step to saving money. Here are more tips for SCM managers:
-                </p>
-                <ul style="margin-bottom: 20px; padding-left: 20px;">
+                <h3>Tips to Reduce LTL Shipping Costs</h3>
+                <p>Correctly classifying your freight is the first step to saving money. Here are more tips for SCM managers:</p>
+                <ul>
                     <li><strong>Avoid Estimates:</strong> Always measure and weigh your pallets accurately to avoid carrier re-weigh fees.</li>
                     <li><strong>Optimize Packaging:</strong> Reduce dead space on pallets to increase density and lower the freight class.</li>
                     <li><strong>Stackability:</strong> Ensure your pallets are stackable to utilize trailer space efficiently.</li>
                 </ul>
             </article>
         </section>
-    </div>
+    </main>
 
-    <footer class="footer">
-        <div class="footer-content">
-            <a href="/privacy-policy">Privacy Policy</a>
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <p>Estimates only. Your carrier determines the final freight class.</p>
+            <p>Updated December 2026 · <a href="/privacy-policy">Privacy Policy</a></p>
         </div>
     </footer>
+
     <script src="script.js"></script>
 </body>
-</html> 
+</html>
