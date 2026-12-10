@@ -1,0 +1,8 @@
+# Netlify response headers (replaces the Apache-only .htaccess)
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/favicon.png
+  Cache-Control: public, max-age=604800
