@@ -730,3 +730,148 @@ th {
     font-size: 0.85rem;
     color: #666;
 }
+
+/* Multi-pallet calculator */
+#calculator {
+    max-width: 760px;
+}
+
+.calc-help {
+    margin: 0 0 15px;
+    font-size: 0.95em;
+    color: #555;
+}
+
+.pallet-row {
+    background: white;
+    border: 1px solid #e0e3eb;
+    border-radius: 10px;
+    padding: 12px 15px 15px;
+    margin-bottom: 12px;
+}
+
+.pallet-row-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.pallet-label {
+    font-weight: 700;
+    color: #1a237e;
+}
+
+.calculator .remove-pallet-btn {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 4px 10px;
+    background: transparent;
+    color: #c62828;
+    border: 1px solid #c62828;
+    font-size: 0.85em;
+    font-weight: 600;
+}
+
+.calculator .remove-pallet-btn:hover {
+    background: #c62828;
+    color: white;
+}
+
+.pallet-fields {
+    display: grid;
+    grid-template-columns: 70px repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.pallet-field {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: #1a237e;
+}
+
+.pallet-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 16px;
+    text-align: right;
+}
+
+.pallet-field input:focus {
+    border-color: #1a237e;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.1);
+}
+
+.calc-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+}
+
+.calculator .calc-actions button {
+    margin: 0;
+}
+
+.calculator .add-pallet-btn {
+    background: white;
+    color: #1a237e;
+    border: 2px solid #1a237e;
+}
+
+.calculator .add-pallet-btn:hover {
+    background: #e8eaf6;
+}
+
+#result {
+    max-width: 760px;
+}
+
+.line-table-container {
+    overflow-x: auto;
+    margin: 15px 0 5px;
+}
+
+.line-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9em;
+    background: white;
+}
+
+.line-table th,
+.line-table td {
+    padding: 8px;
+    border: 1px solid #e0e3eb;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.line-table th {
+    background: #1a237e;
+    color: white;
+}
+
+@media (max-width: 600px) {
+    .pallet-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pallet-field:first-child {
+        grid-column: span 2;
+    }
+
+    .calculator {
+        padding: 15px;
+    }
+}

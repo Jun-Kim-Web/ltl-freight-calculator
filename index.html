@@ -71,31 +71,20 @@
     <div class="container">
         <div class="description">
             <h1>LTL Freight Class Calculator</h1>
-            <p>Calculate your LTL freight class using the 2025 NMFC 13-tier density scale. Enter dimensions in inches and weight in pounds to get cubic feet, density and an estimated freight class instantly.</p>
+            <p>Calculate your LTL freight class using the 2025 NMFC 13-tier density scale. Enter one pallet or a whole multi-pallet shipment in inches and pounds to get cubic feet, density and an estimated freight class instantly.</p>
         </div>
 
         <!-- Calculator -->
-        <div class="calculator">
-            <div class="input-group">
-                <label for="length">Length (in):</label>
-                <input type="number" id="length" placeholder="e.g., 48">
+        <div class="calculator" id="calculator">
+            <p class="calc-help">Enter one line per pallet (handling unit). Use <strong>Qty</strong> for identical pallets, or add a line for each different size.</p>
+            <div id="palletRows"></div>
+            <div class="calc-actions">
+                <button type="button" class="add-pallet-btn" onclick="addPalletRow()">+ Add Pallet</button>
+                <button type="button" class="calc-btn" onclick="calculateFreightClass()" aria-label="Calculate freight class">Calculate Class</button>
             </div>
-            <div class="input-group">
-                <label for="width">Width (in):</label>
-                <input type="number" id="width" placeholder="e.g., 40">
-            </div>
-            <div class="input-group">
-                <label for="height">Height (in):</label>
-                <input type="number" id="height" placeholder="e.g., 36">
-            </div>
-            <div class="input-group">
-                <label for="weight">Weight (lbs):</label>
-                <input type="number" id="weight" placeholder="e.g., 500">
-            </div>
-            <button onclick="calculateFreightClass()" aria-label="Calculate freight class">Calculate Class</button>
         </div>
 
-        <!-- Ω▓░Ω│╝ φæ£∞ï£ -->
+        <!-- Result -->
         <div id="result" class="result"></div>
 
         <!-- Calculation history -->
@@ -253,7 +242,7 @@
                     <div class="step">
                         <div class="step-number">1</div>
                         <h3>Enter Dimensions</h3>
-                        <p>Input your shipment's length, width, and height in inches</p>
+                        <p>Input each pallet's length, width, and height in inches, with a quantity for identical pallets</p>
                     </div>
                     <div class="step">
                         <div class="step-number">2</div>

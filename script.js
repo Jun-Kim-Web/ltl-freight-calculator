@@ -90,45 +90,185 @@ function determineFreightClass(density) {
     return 400; // 기본값 (가장 낮은 밀도)
 }
 
+// ---------- 팔레트 줄 (여러 팔레트 입력) ----------
+const MAX_PALLET_ROWS = 20;
+const MAX_QUANTITY = 100;
+const PALLET_FIELDS = [
+    { key: 'qty', label: 'Qty', placeholder: '1', step: '1', min: '1' },
+    { key: 'length', label: 'Length (in)', placeholder: 'e.g., 48' },
+    { key: 'width', label: 'Width (in)', placeholder: 'e.g., 40' },
+    { key: 'height', label: 'Height (in)', placeholder: 'e.g., 36' },
+    { key: 'weight', label: 'Weight each (lbs)', placeholder: 'e.g., 500' }
+];
+
+function getPalletRows() {
+    return Array.from(document.querySelectorAll('#palletRows .pallet-row'));
+}
+
+function addPalletRow() {
+    const container = document.getElementById('palletRows');
+    if (!container) return;
+    if (getPalletRows().length >= MAX_PALLET_ROWS) {
+        alert(`You can add up to ${MAX_PALLET_ROWS} pallet lines.`);
+        return;
+    }
+
+    const row = document.createElement('div');
+    row.className = 'pallet-row';
+
+    const head = document.createElement('div');
+    head.className = 'pallet-row-head';
+    const label = document.createElement('span');
+    label.className = 'pallet-label';
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'remove-pallet-btn';
+    removeBtn.textContent = '✕ Remove';
+    removeBtn.addEventListener('click', () => removePalletRow(row));
+    head.append(label, removeBtn);
+
+    const fields = document.createElement('div');
+    fields.className = 'pallet-fields';
+    PALLET_FIELDS.forEach(f => {
+        const wrap = document.createElement('label');
+        wrap.className = 'pallet-field';
+        const text = document.createElement('span');
+        text.textContent = f.label;
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.inputMode = 'decimal';
+        input.dataset.field = f.key;
+        input.placeholder = f.placeholder;
+        input.min = f.min || '0';
+        input.step = f.step || 'any';
+        if (f.key === 'qty') input.value = '1';
+        wrap.append(text, input);
+        fields.appendChild(wrap);
+    });
+
+    row.append(head, fields);
+    container.appendChild(row);
+    renumberPalletRows();
+    return row;
+}
+
+function removePalletRow(row) {
+    if (getPalletRows().length <= 1) return;
+    row.remove();
+    renumberPalletRows();
+}
+
+function renumberPalletRows() {
+    const rows = getPalletRows();
+    rows.forEach((row, i) => {
+        row.querySelector('.pallet-label').textContent = `Pallet line ${i + 1}`;
+        const btn = row.querySelector('.remove-pallet-btn');
+        btn.setAttribute('aria-label', `Remove pallet line ${i + 1}`);
+        btn.hidden = rows.length <= 1;
+    });
+}
+
+// 입력된 팔레트 줄을 읽고 검증 (완전히 빈 줄은 건너뜀)
+function readPalletLines() {
+    const lines = [];
+    getPalletRows().forEach((row, i) => {
+        const get = key => row.querySelector(`[data-field="${key}"]`).value.trim();
+        const raw = { length: get('length'), width: get('width'), height: get('height'), weight: get('weight') };
+        if (!raw.length && !raw.width && !raw.height && !raw.weight) return;
+
+        const name = `Pallet line ${i + 1}`;
+        const qtyText = get('qty');
+        const qty = qtyText === '' ? 1 : Number(qtyText);
+        if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QUANTITY) {
+            throw new Error(`${name}: Qty must be a whole number from 1 to ${MAX_QUANTITY}`);
+        }
+
+        const length = parseFloat(raw.length);
+        const width = parseFloat(raw.width);
+        const height = parseFloat(raw.height);
+        const weight = parseFloat(raw.weight);
+        validateInput(length, `${name} Length`, 'dimension');
+        validateInput(width, `${name} Width`, 'dimension');
+        validateInput(height, `${name} Height`, 'dimension');
+        validateInput(weight, `${name} Weight`, 'weight');
+
+        const unitVolume = (length * width * height) / CUBIC_INCHES_PER_CUBIC_FOOT;
+        const density = weight / unitVolume;
+        lines.push({
+            qty, length, width, height, weight,
+            totalVolume: unitVolume * qty,
+            totalWeight: weight * qty,
+            density,
+            freightClass: determineFreightClass(density)
+        });
+    });
+
+    if (lines.length === 0) {
+        throw new Error('Please enter the length, width, height and weight of at least one pallet');
+    }
+    return lines;
+}
+
+function formatNumber(n) {
+    return Number(n.toFixed(2)).toLocaleString('en-US');
+}
+
 function calculateFreightClass() {
     try {
-        // 입력값 가져오기
-        const length = parseFloat(document.getElementById('length').value);
-        const width = parseFloat(document.getElementById('width').value);
-        const height = parseFloat(document.getElementById('height').value);
-        const weight = parseFloat(document.getElementById('weight').value);
+        const lines = readPalletLines();
 
-        // 입력값 검증
-        validateInput(length, 'Length', 'dimension');
-        validateInput(width, 'Width', 'dimension');
-        validateInput(height, 'Height', 'dimension');
-        validateInput(weight, 'Weight', 'weight');
-
-        // 부피 계산 (in³ → ft³ 변환)
-        const volumeInFt3 = (length * width * height) / CUBIC_INCHES_PER_CUBIC_FOOT;
-        const density = weight / volumeInFt3;
-
-        // LTL Class 결정 (NMFC 기준)
+        // 전체 화물: 총 무게 ÷ 총 부피
+        const totalPieces = lines.reduce((s, l) => s + l.qty, 0);
+        const totalWeight = lines.reduce((s, l) => s + l.totalWeight, 0);
+        const totalVolume = lines.reduce((s, l) => s + l.totalVolume, 0);
+        const density = totalWeight / totalVolume;
         const freightClass = determineFreightClass(density);
+        const multiLine = lines.length > 1;
 
-        // 결과 출력
+        let lineTable = '';
+        if (multiLine) {
+            const rows = lines.map((l, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${l.qty} × ${l.length}" × ${l.width}" × ${l.height}"</td>
+                    <td>${formatNumber(l.totalWeight)}</td>
+                    <td>${l.totalVolume.toFixed(2)}</td>
+                    <td>${l.density.toFixed(2)}</td>
+                    <td>${l.freightClass}</td>
+                </tr>`).join('');
+            lineTable = `
+            <div class="line-table-container">
+                <table class="line-table">
+                    <thead>
+                        <tr><th>Line</th><th>Pallets</th><th>Weight (lbs)</th><th>Volume (ft³)</th><th>Density</th><th>Class</th></tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>
+            <p class="result-note">The shipment class uses total weight ÷ total cubic feet. If the pallet lines are different commodities, your carrier may class each line separately.</p>`;
+        }
+
         document.getElementById('result').innerHTML = `
             <h3>📦 Result</h3>
-            <p><strong>Freight Class</strong>: ${freightClass}</p>
+            <p><strong>${multiLine || totalPieces > 1 ? 'Shipment Freight Class' : 'Freight Class'}</strong>: ${freightClass}</p>
             <p><strong>Density</strong>: ${density.toFixed(2)} lbs/ft³</p>
-            <p><strong>Volume</strong>: ${volumeInFt3.toFixed(2)} ft³</p>
+            <p><strong>Volume</strong>: ${totalVolume.toFixed(2)} ft³</p>
+            ${totalPieces > 1 ? `<p><strong>Total</strong>: ${totalPieces} pallets, ${formatNumber(totalWeight)} lbs</p>` : ''}
+            ${lineTable}
             <p class="history-notice">✅ Calculation saved to history</p>
             <p class="result-note">Based on the NMFC 13-tier density scale (Docket 2025-1, effective July 19, 2025). Items with handling, stowability or liability concerns may carry a different class; your carrier confirms the final class.</p>
         `;
 
         // 기록 업데이트
-        updateHistoryList(length, width, height, weight, volumeInFt3, density, freightClass);
+        updateHistoryList(lines, totalWeight, totalVolume, density, freightClass);
         saveHistoryToStorage();
 
         // GA 이벤트: 계산 성공
         trackEvent('calculate_freight_class', {
             freight_class: String(freightClass),
-            density: Number(density.toFixed(2))
+            density: Number(density.toFixed(2)),
+            pallet_lines: lines.length,
+            total_pieces: totalPieces
         });
     } catch (error) {
         document.getElementById('result').innerHTML =
@@ -139,12 +279,15 @@ function calculateFreightClass() {
     }
 }
 
-function updateHistoryList(length, width, height, weight, volume, density, freightClass) {
+function updateHistoryList(lines, totalWeight, volume, density, freightClass) {
     try {
+        const dimensions = lines
+            .map(l => `${l.qty > 1 ? l.qty + '× ' : ''}${l.length}" x ${l.width}" x ${l.height}"${lines.length > 1 ? ` @ ${l.weight} lbs` : ''}`)
+            .join(' + ');
         history.push({
             id: history.length + 1,
-            dimensions: `${length}" x ${width}" x ${height}"`,
-            weight: `${weight} lbs`,
+            dimensions,
+            weight: `${formatNumber(totalWeight)} lbs${lines.length > 1 || lines[0].qty > 1 ? ' total' : ''}`,
             volume: volume.toFixed(2),
             density: density.toFixed(2),
             class: freightClass
@@ -224,11 +367,20 @@ function copyHistory() {
 
 // 페이지 로드 시 입력 필드 초기화 및 기록 불러오기
 document.addEventListener('DOMContentLoaded', function() {
-    const inputs = document.querySelectorAll('input[type="number"]');
-    inputs.forEach(input => {
-        input.value = '';
-    });
-    
+    // 첫 팔레트 줄 만들기
+    const container = document.getElementById('palletRows');
+    if (container) {
+        container.innerHTML = '';
+        addPalletRow();
+        // 입력 칸에서 Enter를 누르면 계산
+        container.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+                e.preventDefault();
+                calculateFreightClass();
+            }
+        });
+    }
+
     // 저장된 기록 불러오기
     loadHistoryFromStorage();
 });
