@@ -73,6 +73,13 @@ function validateInput(value, fieldName, type = 'general') {
     return true;
 }
 
+// Google Analytics 이벤트 전송 (gtag가 없거나 차단된 경우 무시)
+function trackEvent(name, params) {
+    if (typeof window.gtag === 'function') {
+        window.gtag('event', name, params);
+    }
+}
+
 // LTL Class 결정 함수
 function determineFreightClass(density) {
     for (const range of FREIGHT_CLASS_RANGES) {
@@ -117,9 +124,18 @@ function calculateFreightClass() {
         // 기록 업데이트
         updateHistoryList(length, width, height, weight, volumeInFt3, density, freightClass);
         saveHistoryToStorage();
+
+        // GA 이벤트: 계산 성공
+        trackEvent('calculate_freight_class', {
+            freight_class: String(freightClass),
+            density: Number(density.toFixed(2))
+        });
     } catch (error) {
-        document.getElementById('result').innerHTML = 
+        document.getElementById('result').innerHTML =
             `<p style="color: red;">⚠️ ${error.message}</p>`;
+
+        // GA 이벤트: 입력 오류
+        trackEvent('calculation_error', { error_message: error.message });
     }
 }
 
@@ -192,7 +208,10 @@ function copyHistory() {
         });
 
         navigator.clipboard.writeText(text)
-            .then(() => alert("History copied as tab-separated text!"))
+            .then(() => {
+                trackEvent('copy_history', { rows: history.length });
+                alert("History copied as tab-separated text!");
+            })
             .catch(err => {
                 console.error("Copy failed:", err);
                 alert("Failed to copy history. Please try again.");
