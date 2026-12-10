@@ -73,7 +73,7 @@
         <!-- Ω│ä∞é░Ω╕░ ∞äñδ¬à -->
         <div class="description">
             <h1>LTL Freight Class Calculator</h1>
-            <p>Calculate your LTL freight class based on NMFC standards. Enter dimensions in inches and weight in pounds. This free tool helps shipping and logistics professionals determine the correct freight class for their shipments.</p>
+            <p>Calculate your LTL freight class using the 2025 NMFC 13-tier density scale. Enter dimensions in inches and weight in pounds. This free tool helps shipping and logistics professionals determine the correct freight class for their shipments.</p>
         </div>
 
         <!-- ∞₧àδáÑ φÅ╝ -->
@@ -136,130 +136,85 @@
             </div>
         </div>
 
-        <!-- LTL Class ∞äñδ¬à -->
+        <!-- Freight class chart: NMFC 13-tier density scale -->
         <div class="ltl-guide">
-            <h2>📋 Complete LTL Freight Class Chart (NMFC Standards)</h2>
-            
+            <h2>📋 LTL Freight Class Chart by Density (2025 NMFC 13-Tier Scale)</h2>
+            <p class="update-badge">Updated for NMFC Docket 2025-1 (effective July 19, 2025)</p>
+
             <div class="class-table">
                 <table>
                     <thead>
                         <tr>
                             <th>Class</th>
                             <th>Density (lbs/ft³)</th>
-                            <th>Examples</th>
                             <th>Calculation Range</th>
                         </tr>
                     </thead>
                     <tbody>
-              <!-- Ω│ä∞é░Ω╕░∞ùÉ ∞ïñ∞á£ ∞é¼∞Ü⌐δÉÿδèö Class (50-400) -->
                 <tr class="highlight">
                     <td>Class 50</td>
-                    <td>≥ 50</td>
-                    <td>Bricks, steel plates</td>
+                    <td>50 or more</td>
                     <td>Density ≥ 50</td>
                 </tr>
                 <tr class="highlight">
                     <td>Class 55</td>
-                    <td>35 - 50</td>
-                    <td>Machinery parts</td>
-                    <td>35 ≤ Density < 50</td>
+                    <td>35 – 50</td>
+                    <td>35 ≤ Density &lt; 50</td>
                 </tr>
                 <tr class="highlight">
                     <td>Class 60</td>
-                    <td>30 - 35</td>
-                    <td>Car parts</td>
-                    <td>30 ≤ Density < 35</td>
+                    <td>30 – 35</td>
+                    <td>30 ≤ Density &lt; 35</td>
                 </tr>
                 <tr class="highlight">
                     <td>Class 65</td>
-                    <td>22.5 - 30</td>
-                    <td>Auto transmissions</td>
-                    <td>22.5 ≤ Density < 30</td>
+                    <td>22.5 – 30</td>
+                    <td>22.5 ≤ Density &lt; 30</td>
                 </tr>
                 <tr class="highlight">
                     <td>Class 70</td>
-                    <td>15 - 22.5</td>
-                    <td>Carpet rolls</td>
-                    <td>15 ≤ Density < 22.5</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 77.5</td>
-                    <td>13.5 - 15</td>
-                    <td>Tires</td>
-                    <td>13.5 ≤ Density < 15</td>
+                    <td>15 – 22.5</td>
+                    <td>15 ≤ Density &lt; 22.5</td>
                 </tr>
                 <tr class="highlight">
                     <td>Class 85</td>
-                    <td>12 - 13.5</td>
-                    <td>Cast iron stoves</td>
-                    <td>12 ≤ Density < 13.5</td>
+                    <td>12 – 15</td>
+                    <td>12 ≤ Density &lt; 15</td>
                 </tr>
                 <tr class="highlight">
                     <td>Class 92.5</td>
-                    <td>10.5 - 12</td>
-                    <td>Computers</td>
-                    <td>10.5 ≤ Density < 12</td>
+                    <td>10 – 12</td>
+                    <td>10 ≤ Density &lt; 12</td>
                 </tr>
                 <tr class="highlight">
                     <td>Class 100</td>
-                    <td>9 - 10.5</td>
-                    <td>Furniture</td>
-                    <td>9 ≤ Density < 10.5</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 110</td>
-                    <td>8 - 9</td>
-                    <td>Ceramic tiles</td>
-                    <td>8 ≤ Density < 9</td>
+                    <td>8 – 10</td>
+                    <td>8 ≤ Density &lt; 10</td>
                 </tr>
                 <tr class="highlight">
                     <td>Class 125</td>
-                    <td>7 - 8</td>
-                    <td>Wine cases</td>
-                    <td>7 ≤ Density < 8</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 150</td>
-                    <td>6 - 7</td>
-                    <td>Auto body parts</td>
-                    <td>6 ≤ Density < 7</td>
+                    <td>6 – 8</td>
+                    <td>6 ≤ Density &lt; 8</td>
                 </tr>
                 <tr class="highlight">
                     <td>Class 175</td>
-                    <td>5 - 6</td>
-                    <td>Mattresses</td>
-                    <td>5 ≤ Density < 6</td>
-                </tr>
-                <tr class="highlight">
-                    <td>Class 200</td>
-                    <td>4 - 5</td>
-                    <td>Lampshades</td>
-                    <td>4 ≤ Density < 5</td>
+                    <td>4 – 6</td>
+                    <td>4 ≤ Density &lt; 6</td>
                 </tr>
                 <tr class="highlight">
                     <td>Class 250</td>
-                    <td>3 - 4</td>
-                    <td>Fish tanks</td>
-                    <td>3 ≤ Density < 4</td>
+                    <td>2 – 4</td>
+                    <td>2 ≤ Density &lt; 4</td>
                 </tr>
                 <tr class="highlight">
                     <td>Class 300</td>
-                    <td>2 - 3</td>
-                    <td>Empty barrels</td>
-                    <td>2 ≤ Density < 3</td>
+                    <td>1 – 2</td>
+                    <td>1 ≤ Density &lt; 2</td>
                 </tr>
                 <tr class="highlight">
                     <td>Class 400</td>
-                    <td>1 - 2</td>
-                    <td>Ping pong balls</td>
-                    <td>1 ≤ Density < 2</td>
-                </tr>
-                <!-- φè╣∞êÿ Class (Ω│ä∞é░Ω╕░∞ùÉδèö δ»╕φÅ¼φò¿) -->
-                <tr>
-                    <td>Class 500</td>
-                    <td>&lt; 1</td>
-                    <td>Empty containers</td>
-                    <td>Manual classification</td>
+                    <td>less than 1</td>
+                    <td>Density &lt; 1</td>
                 </tr>
                     </tbody>
                 </table>
@@ -268,9 +223,10 @@
             <div class="notes">
                 <h3>🔍 Important Notes</h3>
                 <ul>
-                    <li>This calculator automatically determines freight classes from 50 to 400 based on your input dimensions and weight.</li>
-                    <li>Class 500 (density less than 1 lb/ft³) requires manual assessment as it involves special handling considerations.</li>
-                    <li>The highlighted rows in the table above show the density ranges used for automatic classification.</li>
+                    <li>Since July 19, 2025, the NMFC uses a 13-tier density scale. Classes 77.5, 110, 150, 200 and 500 are no longer part of the density scale, and density ranges were widened.</li>
+                    <li>Each range includes its lower bound: for example, exactly 50 lbs/ft³ is Class 50, and exactly 35 lbs/ft³ is Class 55.</li>
+                    <li>The density scale applies only to items without handling, stowability or liability concerns. Some commodities have their own NMFC item and class regardless of density.</li>
+                    <li>This tool gives an estimate. Your carrier makes the final determination based on how the shipment is measured and weighed.</li>
                 </ul>
             </div>
 

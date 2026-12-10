@@ -32,25 +32,21 @@ const VALIDATION_LIMITS = {
     MAX_WEIGHT: 10000    // 최대 무게 (파운드)
 };
 
-// LTL Class 기준 (NMFC 표준)
+// LTL Class 기준: NMFC 13단계 밀도 기준 (Docket 2025-1, 2025-07-19 시행)
+// 각 구간은 하한 포함 (예: 밀도 50 이상 → Class 50, 35 이상 50 미만 → Class 55)
 const FREIGHT_CLASS_RANGES = [
     { minDensity: 50, class: 50 },
     { minDensity: 35, class: 55 },
     { minDensity: 30, class: 60 },
     { minDensity: 22.5, class: 65 },
     { minDensity: 15, class: 70 },
-    { minDensity: 13.5, class: 77.5 },
     { minDensity: 12, class: 85 },
-    { minDensity: 10.5, class: 92.5 },
-    { minDensity: 9, class: 100 },
-    { minDensity: 8, class: 110 },
-    { minDensity: 7, class: 125 },
-    { minDensity: 6, class: 150 },
-    { minDensity: 5, class: 175 },
-    { minDensity: 4, class: 200 },
-    { minDensity: 3, class: 250 },
-    { minDensity: 2, class: 300 },
-    { minDensity: 1, class: 400 }
+    { minDensity: 10, class: 92.5 },
+    { minDensity: 8, class: 100 },
+    { minDensity: 6, class: 125 },
+    { minDensity: 4, class: 175 },
+    { minDensity: 2, class: 250 },
+    { minDensity: 1, class: 300 }
 ];
 
 // 부피 변환 상수 (in³ → ft³)
@@ -115,6 +111,7 @@ function calculateFreightClass() {
             <p><strong>Density</strong>: ${density.toFixed(2)} lbs/ft³</p>
             <p><strong>Volume</strong>: ${volumeInFt3.toFixed(2)} ft³</p>
             <p class="history-notice">✅ Calculation saved to history</p>
+            <p class="result-note">Based on the NMFC 13-tier density scale (Docket 2025-1, effective July 19, 2025). Items with handling, stowability or liability concerns may carry a different class; your carrier confirms the final class.</p>
         `;
 
         // 기록 업데이트
