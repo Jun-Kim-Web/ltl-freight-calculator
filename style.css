@@ -927,3 +927,28 @@ h1, h2, h3 {
 .prose * + h2 {
     margin-top: 48px;
 }
+
+/* ---------- Freight class chart page ---------- */
+.class-chart-table td:first-child {
+    font-size: 16px;
+}
+
+@media print {
+    .site-header,
+    .site-footer,
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    .prose * + h2 {
+        margin-top: 24px;
+    }
+
+    .data-table tr {
+        break-inside: avoid;
+    }
+}
