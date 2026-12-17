@@ -1,7 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /private/
 
-# Sitemap location
-Sitemap: https://ltlclasscalc.com/sitemap.xml 
+Sitemap: https://ltlclasscalc.com/sitemap.xml
